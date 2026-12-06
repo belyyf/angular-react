@@ -1,32 +1,68 @@
-# React + TypeScript + Vite
+# Доска заявок «Общежитие» — Модуль 2 (PocketBase)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Это второй модуль проекта. Доска заявок переехала с локального хранилища (`localStorage`) на настоящий сервер баз данных **PocketBase**. Теперь заявки видны всем пользователям, а изменения приходят в реальном времени (без перезагрузки страницы).
 
-Currently, two official plugins are available:
+## Что изменилось по сравнению с Модулем 1
+- **Хранение данных:** заявки теперь лежат в коллекции `obshchezhitie` в PocketBase.
+- **Загрузка и ошибки:** пока данные идут с сервера, показывается «Загрузка заявок…». Если сервер выключен, появляется ошибка и кнопка «Повторить».
+- **Хук `useRequests`:** вся логика работы с данными (загрузка, добавление, смена статуса, удаление) вынесена из `App.tsx` в отдельный файл `useRequests.ts`.
+- **Realtime:** если открыть доску в двух окнах и добавить заявку в одном, она мгновенно появится во втором (благодаря библиотеке `pocketbase`).
+- **Удален `storage.ts`:** `localStorage` больше не используется.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Доступные команды
 
-## React Compiler
+| Команда | Что делает |
+| :--- | :--- |
+| `npm run dev` | Запуск сервера для разработки (с HMR) |
+| `npm run build` | Проверка типов (`tsc`) и сборка проекта в папку `dist` |
+| `npm run lint` | Проверка кода линтером Oxlint |
+| `npm run preview` | Локальный просмотр уже собранной версии |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Структура проекта (Модуль 2)
 
-## Expanding the Oxlint configuration
+```text
+zayavki/
+├── index.html                  Точка входа (HTML-каркас)
+├── package.json                Зависимости и скрипты
+├── src/
+│   ├── main.tsx                Рендер React-приложения в DOM
+│   ├── App.tsx                 Главный компонент: фильтр, уведомления, вызов хука
+│   ├── useRequests.ts          Кастомный хук: загрузка и действия с заявками
+│   ├── api.ts                  Запросы к PocketBase (GET, POST, PATCH, DELETE)
+│   ├── realtime.ts             Подписка на события PocketBase (Realtime)
+│   ├── requests.ts             Типы (Status, Category), функция nextStatus, upsertRequest
+│   ├── notify.ts               Отправка POST-запроса на вебхук n8n
+│   ├── index.css               Все стили доски
+│   └── components/
+│       ├── Header.tsx          Шапка с названием и счетчиком новых заявок
+│       ├── RequestForm.tsx     Управляемая форма с валидацией
+│       └── RequestCard.tsx     Карточка заявки (статусы, подробности, удаление)
+├── ai-log.md                   Журнал работы с ИИ (режим Р1)
+└── README.md                   Этот файл
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+Чек-лист выполненных требований (Модуль 2)
+☑ Шапка, форма, карточка и категории — своего варианта («Общежитие»).
+☑ Своя коллекция в PocketBase: поля как у requests, свои категории, обязательные поля отмечены.
+☑ Правила коллекции: чтение всем, создать — только со статусом «Новая», изменить — без названия/места/подробностей, удалить — только «Готово».
+☑ В коллекции не меньше пяти своих заявок разных статусов.
+☑ Список загружается из PocketBase, пока его нет — надпись «Загрузка заявок…».
+☑ Если PocketBase остановлен, на доске сообщение и кнопка «Повторить»; после запуска сервера кнопка загружает список.
+☑ Добавление, смена статуса и удаление отправляются на сервер и сохраняются после F5.
+☑ Код данных — в хуке useRequests; в App.tsx нет fetch и useEffect загрузки.
+☑ Заявка, добавленная в одном окне, появляется в другом без F5 и без повторов.
+☑ В проекте нет localStorage и файла storage.ts.
+☑ npm run build и npm run lint проходят без ошибок и предупреждений.
 ```
+## Как запустить (с PocketBase)
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+1. Запустите сервер PocketBase (откройте терминал в папке с `pocketbase.exe` и выполните):
+   ```bash
+   .\pocketbase.exe serve
+
+Откройте второй терминал, перейдите в папку с проектом (например, projects/module-2/zayavki) и выполните установку зависимостей:
+   ```bash
+npm install
+```
+Запустите сервер разработки:
+```bash
+npm run dev
